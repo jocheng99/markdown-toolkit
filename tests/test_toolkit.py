@@ -1,7 +1,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import redirect_stdout, redirect_stderr
-from io import StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 import unittest
 from unittest.mock import patch
 import hashlib
@@ -147,6 +147,38 @@ class ToolkitTests(unittest.TestCase):
         write_reports(scan(self.root), out, self.root, force=True)
         self.assertEqual(source.read_bytes(), original)
         self.assertNotEqual((out / "report.html").read_bytes(), original)
+
+    def test_cli_limited_console_encoding_preserves_reports(self):
+        source = self.note("学习.md", "# 学习\n[丢失](不存在.md)")
+        original = source.read_bytes()
+        out = self.base / "报告"
+        buffer = BytesIO()
+        with TextIOWrapper(buffer, encoding="cp1252", errors="strict") as stream:
+            with redirect_stdout(stream), redirect_stderr(stream):
+                self.assertEqual(main([str(self.root), "--out", str(out), "--strict"]), 1)
+            stream.flush()
+            output = buffer.getvalue().decode("cp1252")
+        self.assertIn("notes: 1", output)
+        self.assertIn("links: 1", output)
+        self.assertIn("issues: 1", output)
+        self.assertIn(r"\u5b66\u4e60.md:2: missing:", output)
+        self.assertIn(r"\u4e0d\u5b58\u5728.md", output)
+        self.assertEqual(output.count("saved:"), 2)
+        report = json.loads((out / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["issues"][0]["path"], "学习.md")
+        self.assertEqual(report["issues"][0]["target"], "不存在.md")
+        self.assertIn("学习.md", (out / "report.html").read_text(encoding="utf-8"))
+        self.assertEqual(source.read_bytes(), original)
+
+    def test_cli_limited_stderr_encoding_preserves_error_exit(self):
+        buffer = BytesIO()
+        with TextIOWrapper(buffer, encoding="cp1252", errors="strict") as stream:
+            with redirect_stderr(stream):
+                self.assertEqual(main([str(self.base / "不存在")]), 2)
+            stream.flush()
+            output = buffer.getvalue().decode("cp1252")
+        self.assertIn("error:", output)
+        self.assertIn(r"\u4e0d\u5b58\u5728", output)
 
     def test_cli_strict_and_readonly(self):
         self.note("a.md", "# Title\n[missing](b.md)")

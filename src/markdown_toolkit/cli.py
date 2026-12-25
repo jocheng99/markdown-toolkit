@@ -3,9 +3,27 @@
 import argparse
 from pathlib import Path
 import sys
+from typing import TextIO
 
 from .report import write_reports
 from .scan import scan
+
+
+def _print_line(text: str, stream: TextIO) -> None:
+    """Keep Unicode in reports, escaping unrepresentable console characters."""
+    line = text + "\n"
+    try:
+        stream.write(line)
+    except UnicodeEncodeError as exc:
+        encoding = getattr(stream, "encoding", None) or exc.encoding
+        # Preserve characters supported by the stream and display the others
+        # as backslash escapes. Do not reconfigure global stdout or stderr.
+        try:
+            safe = line.encode(encoding, errors="backslashreplace").decode(encoding)
+            stream.write(safe)
+        except (LookupError, UnicodeError):
+            # A custom stream may not advertise its real codec.
+            stream.write(line.encode("ascii", errors="backslashreplace").decode("ascii"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,15 +42,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = scan(args.root, excludes=set(args.exclude), wikilinks=not args.no_wikilinks)
         for k, v in report["summary"].items():
-            print(f"{k}: {v}")
+            _print_line(f"{k}: {v}", sys.stdout)
         for i in report["issues"]:
-            print(f'{i["path"]}:{i["line"]}: {i["status"]}: {i["target"]!r}')
+            _print_line(f'{i["path"]}:{i["line"]}: {i["status"]}: {i["target"]!r}', sys.stdout)
         if args.out is not None:
             for p in write_reports(report, args.out, args.root, force=args.force):
-                print(f"saved: {p}")
+                _print_line(f"saved: {p}", sys.stdout)
         return int(args.strict and bool(report["issues"]))
     except (ValueError, OSError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        _print_line(f"error: {exc}", sys.stderr)
         return 2
 
 
