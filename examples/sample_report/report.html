@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Markdown Toolkit · note audit</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 system-ui,sans-serif;color:#17233b;background:#f4f7fb}
+main{max-width:1060px;margin:0 auto;padding:32px}
+h1{font-size:2rem;margin-bottom:4px}h2{font-size:1.35rem;margin:30px 0 12px}
+.subtitle,.muted{color:#52647f}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:24px 0}
+.card,article{background:white;border:1px solid #d9e2ef;border-radius:10px;padding:16px;box-shadow:0 2px 4px #17233b09}
+.card strong{display:block;font-size:1.7rem;color:#123e79}
+article{margin-bottom:12px}
+article h3{margin:0 0 3px}code{font-size:.88em;overflow-wrap:anywhere;background:#eef3fa;padding:2px 5px;border-radius:4px}
+ol{margin-bottom:0;padding-left:26px}li{overflow-wrap:anywhere;margin:3px 0}
+table{border-collapse:collapse;width:100%;background:white;border:1px solid #d9e2ef}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e1e7ef;vertical-align:top;overflow-wrap:anywhere}
+th{background:#e8eef7}td:nth-child(2){font-variant-numeric:tabular-nums}.status{color:#8a3f0a;font-weight:650}
+.scroll{overflow-x:auto}footer{margin:36px 0;color:#52647f;font-size:.86rem}
+@media(max-width:600px){main{padding:16px}th,td{padding:7px}}
+</style></head><body><main>
+<h1>Markdown note audit</h1><p class="subtitle">Offline index and link diagnostics · no source files modified</p>
+<section class="cards" aria-label="Summary">
+<div class="card"><strong>3</strong>Notes</div>
+<div class="card"><strong>9</strong>Headings</div>
+<div class="card"><strong>8</strong>Links</div>
+<div class="card"><strong>2</strong>Issues</div>
+</section><h2>Link diagnostics</h2>
+<p class="muted">External URLs are not fetched. Unsupported syntax is not necessarily broken.</p>
+<div class="scroll"><table><thead><tr><th>Note</th><th>Line</th><th>Target</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+<tr><td><code>Home.md</code></td><td>10</td><td><code>guides/Old.md</code></td><td class="status">missing</td><td>Local target does not exist</td></tr>
+<tr><td><code>学习计划.md</code></td><td>11</td><td><code>Home.md#not-present</code></td><td class="status">missing_anchor</td><td>No heading matches in Home.md</td></tr>
+</tbody></table></div>
+<h2>Note index &amp; outline</h2>
+<article><h3>Demonstration notebook</h3><code>Home.md</code><ol>
+<li style="margin-left:0px">Demonstration notebook <small class="muted">· line 1 · <code>#demonstration-notebook</code></small></li>
+<li style="margin-left:12px">Reading plan <small class="muted">· line 5 · <code>#reading-plan</code></small></li>
+<li style="margin-left:12px">Practice <small class="muted">· line 12 · <code>#practice</code></small></li>
+</ol></article>
+<article><h3>Study Guide</h3><code>guides/Study Guide.md</code><ol>
+<li style="margin-left:0px">Study Guide <small class="muted">· line 1 · <code>#study-guide</code></small></li>
+<li style="margin-left:12px">Weekly review <small class="muted">· line 3 · <code>#weekly-review</code></small></li>
+<li style="margin-left:12px">Weekly review <small class="muted">· line 7 · <code>#weekly-review-1</code></small></li>
+</ol></article>
+<article><h3>学习计划</h3><code>学习计划.md</code><ol>
+<li style="margin-left:0px">学习计划 <small class="muted">· line 1 · <code>#学习计划</code></small></li>
+<li style="margin-left:12px">每日阅读 <small class="muted">· line 3 · <code>#每日阅读</code></small></li>
+<li style="margin-left:12px">复盘 <small class="muted">· line 7 · <code>#复盘</code></small></li>
+</ol></article>
+<footer>Markdown Toolkit · Report may contain private paths, headings, and link text; review before sharing.</footer></main></body></html>
