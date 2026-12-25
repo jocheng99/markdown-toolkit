@@ -252,7 +252,13 @@ def scan(root: Path, *, excludes: set[str] | None = None, wikilinks: bool = True
                 issues.append(Issue(rel, 0, "", "unreadable", "Expected readable UTF-8 text"))
     for note in notes.values():
         for link in note.links:
-            issue = _target_issue(root, note, link, notes)
+            try:
+                issue = _target_issue(root, note, link, notes)
+            except OSError:
+                # A single malformed, overlong, or inaccessible filesystem
+                # destination must not end an otherwise valid vault audit.
+                issue = Issue(note.path, link.line, link.target, "unreadable",
+                              "Local target could not be inspected")
             if issue:
                 issues.append(issue)
     return {

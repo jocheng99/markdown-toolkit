@@ -4,10 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "markdown-toolkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local, read-only Markdown note indexing and link diagnostics."
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = []
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = [
@@ -15,6 +16,11 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Environment :: Console",
 ]
+[project.urls]
+Repository = "https://github.com/jocheng99/markdown-toolkit"
+Issues = "https://github.com/jocheng99/markdown-toolkit/issues"
+Changelog = "https://github.com/jocheng99/markdown-toolkit/blob/main/CHANGELOG.md"
+
 [project.scripts]
 md-notes = "markdown_toolkit.cli:main"
 

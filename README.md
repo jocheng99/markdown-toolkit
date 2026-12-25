@@ -1,5 +1,7 @@
 # Markdown Toolkit
 
+[![Tests](https://github.com/jocheng99/markdown-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/jocheng99/markdown-toolkit/actions/workflows/tests.yml)
+
 A lightweight offline utility for Markdown note collections. Scan local notes,
 extract titles and heading outlines, check supported local links, and generate
 a standalone HTML report plus a structured JSON index. No runtime dependencies,
@@ -7,18 +9,43 @@ network calls, analytics, or write access to the source notes are needed.
 
 ## Quick start
 
-Python 3.10+ is required. Install from the repository:
+Python 3.10+ is required. Clone this repository (or download and extract its
+source ZIP), open a terminal in the repository root, and install the local
+package. A virtual environment is recommended; installing may require the
+build dependency `setuptools>=77`, but scanning itself needs no network access
+or additional runtime packages.
+
+**macOS / Linux:**
 
 ```bash
-python -m pip install .
-md-notes examples/notes
-md-notes examples/notes --out output
+git clone https://github.com/jocheng99/markdown-toolkit.git
+cd markdown-toolkit
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/md-notes examples/notes
+.venv/bin/md-notes examples/notes --out output
 ```
 
-The first command scans and prints results without writing any files. The second
-creates `output/index.json` and `output/report.html`. Open the HTML file locally
-in a browser. The included notes are fictional examples only. A pre-generated
-report is available in [examples/sample_report/report.html](examples/sample_report/report.html).
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/jocheng99/markdown-toolkit.git
+cd markdown-toolkit
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\md-notes.exe examples/notes
+.\.venv\Scripts\md-notes.exe examples/notes --out output
+```
+
+Run `md-notes` directly if the environment is activated; otherwise use the
+executable path shown above.
+
+The scan without `--out` prints results without writing any files. When `--out output`
+is supplied, it creates `output/index.json` and `output/report.html`. Open the HTML file locally
+in a browser. The fictional example is expected to show 3 notes, 9 headings,
+8 links, and 2 intentional diagnostics (one missing file and one missing
+anchor). Therefore the example exits with status 1 when `--strict` is used.
+A pre-generated report is available in [examples/sample_report/report.html](examples/sample_report/report.html).
 
 ```bash
 md-notes path/to/notes --exclude drafts --exclude attachments --strict
@@ -61,11 +88,28 @@ titles, relative paths, headings and link destinations, so review before sharing
 Exit codes: `0` scan complete; `1` diagnostics found with `--strict`; `2`
 input or output error.
 
-## Tests
+## Project layout
+
+- `src/markdown_toolkit/` — scanner, link diagnostics, report rendering and CLI.
+- `tests/` — unit tests and example consistency checks.
+- `examples/notes/` — fictional Markdown input; `examples/sample_report/` —
+  corresponding generated JSON and HTML.
+- `pyproject.toml` — Python packaging and console entry point.
+
+## Tests and contributing
+
+From the repository root, install the package first and run the tests using the
+same Python environment:
 
 ```bash
+python -m pip install .
 python -m unittest discover -s tests -v
 ```
+
+For issues, include the Python version, OS, command and a small **fictional or
+sanitized** Markdown example; never attach private notes or reports. Keep changes
+dependency-free at runtime, preserve source-note safety, and include a regression
+test if fixing a bug. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## 中文简介
 
@@ -73,7 +117,8 @@ python -m unittest discover -s tests -v
 默认只读扫描目录，不修改笔记。支持 Markdown 标题/目录提取、常见相对链接验证、
 部分 Obsidian 双链检查，以及 JSON 索引和独立 HTML 报告。
 
-- 安装：`python -m pip install .`。
+- 使用 Python 3.10+；完整克隆与虚拟环境安装命令见上方，Windows PowerShell 无需激活环境即可运行。
+- 已进入项目目录后可安装：`python -m pip install .`。
 - 只读扫描：`md-notes examples/notes`。
 - 输出报告：`md-notes examples/notes --out output`，目标目录须在笔记根目录之外。
 - 已有报告默认不覆盖；`--force` 仅用于主动替换报告，不会修改源笔记。

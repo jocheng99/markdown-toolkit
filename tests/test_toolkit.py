@@ -3,9 +3,11 @@ from tempfile import TemporaryDirectory
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import unittest
+from unittest.mock import patch
 import hashlib
 import json
 import os
+import errno
 
 from markdown_toolkit.scan import scan, parse_note
 from markdown_toolkit.report import render_html, write_reports
@@ -69,6 +71,31 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(r["summary"]["notes"], 1)
         self.assertEqual([i["status"] for i in r["issues"]], ["symlink", "symlink"])
 
+    def test_target_filesystem_error_is_local_diagnostic(self):
+        self.note("a.md", "# Title\n[bad](inaccessible.md)\n[missing](b.md)")
+        original_is_symlink = Path.is_symlink
+
+        def check_path(path):
+            if path.name == "inaccessible.md":
+                raise OSError(errno.ENAMETOOLONG, "File name too long")
+            return original_is_symlink(path)
+
+        with patch.object(Path, "is_symlink", check_path):
+            report = scan(self.root)
+        self.assertEqual(report["summary"], {"notes": 1, "headings": 1, "links": 2, "issues": 2})
+        self.assertEqual([i["status"] for i in report["issues"]], ["unreadable", "missing"])
+        self.assertEqual(report["issues"][0]["target"], "inaccessible.md")
+
+    def test_overlong_filename_does_not_abort_other_checks(self):
+        long_target = "x" * 500 + ".md"
+        self.note("a.md", f"[bad]({long_target})\n[missing](b.md)")
+        report = scan(self.root)
+        self.assertEqual(report["summary"]["issues"], 2)
+        # Some OS/Python versions suppress filename-length errors and simply
+        # report no such path. Both are diagnostics, not a failed scan.
+        self.assertIn(report["issues"][0]["status"], {"unreadable", "missing"})
+        self.assertEqual(report["issues"][1]["status"], "missing")
+
     def test_no_html_injection(self):
         self.note("malicious.md", "# <script>alert(1)</script>\n[bad](<missing\"><img src=x onerror=alert(1)>)")
         page = render_html(scan(self.root))
@@ -129,7 +156,16 @@ class ToolkitTests(unittest.TestCase):
             out = self.base / "output"
             self.assertEqual(main([str(self.root), "--out", str(out), "--strict"]), 1)
             self.assertEqual(main([str(self.root), "--out", str(out)]), 2)
-        self.assertEqual(json.loads((out / "index.json").read_text())["summary"]["issues"], 1)
+        self.assertEqual(json.loads((out / "index.json").read_text(encoding="utf-8"))["summary"]["issues"], 1)
+
+class ExampleTests(unittest.TestCase):
+    def test_checked_in_example_matches_generated_reports(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        report = scan(examples / "notes")
+        self.assertEqual(report["summary"], {"notes": 3, "headings": 9, "links": 8, "issues": 2})
+        self.assertEqual(report, json.loads((examples / "sample_report" / "index.json").read_text(encoding="utf-8")))
+        self.assertEqual(render_html(report), (examples / "sample_report" / "report.html").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
