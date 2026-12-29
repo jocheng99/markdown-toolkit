@@ -28,6 +28,121 @@ class ToolkitTests(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
         return path
 
+    def test_frontmatter_bound_and_reference_paths(self):
+        n = parse_note("x.md", "---\n" + "a: b\n" * 201 + "---\n# Actual")
+        self.assertEqual(n.metadata, {})
+        self.assertEqual(n.title, "Actual")
+        self.note("a.md", "[outside][bad]\n[bad]: %2e%2e/private.md")
+        r = scan(self.root)
+        self.assertEqual(r["issues"][0]["status"], "outside_root")
+
+    def test_frontmatter_fields_dates_and_original_lines(self):
+        source = """---
+title: "学习, Note"
+category: Study
+date: 2026-02-28
+updated: 2026-02-29
+tags: [research, "two, words", '#研究', research]
+custom: !!python/object/apply:os.system
+---
+# Original heading
+[local](other.md)
+"""
+        self.note("a.md", source)
+        self.note("other.md", "# Other")
+        report = scan(self.root)
+        note = report["notes"][0]
+        self.assertEqual(note["title"], "学习, Note")
+        self.assertEqual(note["metadata"], {
+            "title": "学习, Note", "category": "Study", "date": "2026-02-28",
+            "tags": ["research", "two, words", "研究"],
+        })
+        self.assertEqual(note["headings"][0]["line"], 9)
+        self.assertEqual(note["links"][0]["line"], 10)
+
+    def test_block_tags_and_unclosed_metadata(self):
+        n = parse_note("x.md", "---\ntags:\n  - alpha\n  - '#beta'\n---\n# Title")
+        self.assertEqual(n.metadata, {"tags": ["alpha", "beta"]})
+        n = parse_note("x.md", "---\ntitle: ignore\n# Actual")
+        self.assertEqual(n.title, "Actual")
+        self.assertEqual(n.metadata, {})
+
+    def test_reference_links_forward_collapsed_shortcut_and_missing(self):
+        self.note("guide.md", "# Guide")
+        self.note("a.md", """# Main
+[read][GUIDE] [guide][] [guide]
+![image reference][img]
+[broken][undefined]
+[unlinked]
+[guide]: guide.md "title"
+[img]: missing.png
+[unused]: never.md
+""")
+        r = scan(self.root)
+        note = r["notes"][0]
+        self.assertEqual([(l["target"], l["line"]) for l in note["links"]],
+                         [("guide.md", 2), ("guide.md", 2), ("guide.md", 2),
+                          ("missing.png", 3), ("undefined", 4)])
+        self.assertEqual([i["status"] for i in r["issues"]], ["missing", "missing_reference"])
+        self.assertEqual(r["analytics"]["outgoing"]["a.md"], ["guide.md"])
+
+    def test_reference_definition_inside_code_is_ignored(self):
+        n = parse_note("x.md", "~~~\n[check]: bad.md\n~~~\n[check]\n[ok](safe.md)")
+        self.assertEqual([(x.kind, x.target) for x in n.links], [("markdown", "safe.md")])
+
+    def test_wiki_image_attachments_without_reading_content(self):
+        picture = self.root / "assets" / "图像.png"
+        picture.parent.mkdir()
+        picture.write_bytes(b"not an image; existence check only")
+        (self.root / "copy").mkdir()
+        (self.root / "copy" / "图像.png").write_bytes(b"test")
+        self.note("a.md", "# A\n![[assets/图像.png|300]] ![[图像.png]] ![[missing.jpg]] ![[../private.png]]")
+        orig = Path.open
+
+        def guard(path, *args, **kwargs):
+            if path.suffix == ".png":
+                raise AssertionError("attachment opened")
+            return orig(path, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            report = scan(self.root)
+        self.assertEqual([i["status"] for i in report["issues"]], ["unsupported", "missing", "ambiguous"])
+        self.assertEqual(report["summary"]["notes"], 1)
+        self.assertEqual(report["analytics"]["orphan_notes"], ["a.md"])
+
+    def test_graph_ignores_self_and_invalid_links_and_duplicate_edges(self):
+        self.note("a.md", "---\ncategory: Work\ntags: [demo]\n---\n# Same\n[[b]] [[b#other]] [b](b.md) [self](#same) [absent](no.md)")
+        self.note("b.md", "# same\n## Other")
+        self.note("solo.md", "# Solo\n[bad](a.md#bad) [external](https://example.invalid)")
+        report = scan(self.root)
+        graph = report["analytics"]
+        self.assertEqual(graph["backlinks"]["b.md"], ["a.md"])
+        self.assertEqual(graph["outgoing"]["a.md"], ["b.md"])
+        self.assertEqual(graph["orphan_notes"], ["solo.md"])
+        self.assertEqual(graph["duplicate_titles"], [{"title": "Same", "paths": ["a.md", "b.md"]}])
+        self.assertEqual(graph["categories"]["Work"], ["a.md"])
+        self.assertEqual(graph["tags"]["demo"], ["a.md"])
+
+    def test_frontmatter_html_and_css_are_escaped(self):
+        self.note("malicious.md", "---\ntitle: '<script>oops()</script>'\ncategory: '</style><script>alert(1)</script>'\ntags: ['<img src=x onerror=alert(1)>']\n---\n# Actual\n[no](none.md)")
+        page = render_html(scan(self.root))
+        self.assertNotIn("<script>", page)
+        self.assertNotIn("<img src=x", page)
+        self.assertIn("&lt;/style&gt;", page)
+        self.assertIn('name="status-filter"', page)
+        self.assertIn('name="category-filter"', page)
+        self.assertIn("default-src 'none'", page)
+
+    def test_index_preserves_root_exact_precedence_and_suffix_ambiguity(self):
+        self.note("Topic.md", "# Root")
+        self.note("folder/Topic.md", "# Nested")
+        self.note("a/folder/Topic.md", "# Deep")
+        self.note("a.md", "[[Topic]] [[folder/Topic]] [[a/folder/Topic]]")
+        report = scan(self.root)
+        self.assertEqual(report["issues"], [])
+        self.assertEqual(report["analytics"]["outgoing"]["a.md"],
+                         ["Topic.md", "a/folder/Topic.md", "folder/Topic.md"])
+
     def test_heading_code_and_duplicates(self):
         n = parse_note("x.md", "# Title\n## 中文 标题\n## 中文 标题\n```\n# Fake\n[x](no.md)\n```\n`[y](no.md)`\nSubheading\n----------")
         self.assertEqual([(h.text, h.anchor) for h in n.headings],

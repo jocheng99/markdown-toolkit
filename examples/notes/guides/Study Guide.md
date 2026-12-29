@@ -1,3 +1,8 @@
+---
+category: Study
+tags:
+  - review
+---
 # Study Guide
 
 ## Weekly review

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from typing import TextIO
 
+from . import __version__
 from .report import write_reports
 from .scan import scan
 
@@ -30,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Scan local Markdown notes and validate supported links without modifying notes."
     )
+    parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("root", type=Path, help="directory containing Markdown notes")
     parser.add_argument("--out", type=Path, help="optional output directory outside notes root")
     parser.add_argument("--exclude", action="append", default=[], help="exclude a file or directory basename (repeatable)")

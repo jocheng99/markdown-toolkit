@@ -16,8 +16,16 @@ ol{margin-bottom:0;padding-left:26px}li{overflow-wrap:anywhere;margin:3px 0}
 table{border-collapse:collapse;width:100%;background:white;border:1px solid #d9e2ef}
 th,td{text-align:left;padding:11px;border-bottom:1px solid #e1e7ef;vertical-align:top;overflow-wrap:anywhere}
 th{background:#e8eef7}td:nth-child(2){font-variant-numeric:tabular-nums}.status{color:#8a3f0a;font-weight:650}
+.stat{margin:5px 0}details{margin:12px 0}summary{font-weight:650;cursor:pointer}
+fieldset{border:1px solid #d9e2ef;border-radius:8px;margin:0 0 20px;padding:12px;min-width:0}
+legend{font-weight:650}fieldset label{display:inline-block;margin:0 12px 8px 3px}
+.results{margin-top:12px}
 .scroll{overflow-x:auto}footer{margin:36px 0;color:#52647f;font-size:.86rem}
 @media(max-width:600px){main{padding:16px}th,td{padding:7px}}
+#status-0:checked~.results tr[data-status]:not([data-status="0"]){display:none}
+#status-1:checked~.results tr[data-status]:not([data-status="1"]){display:none}
+#category-0:checked~.results article[data-category]:not([data-category="0"]){display:none}
+#category-1:checked~.results article[data-category]:not([data-category="1"]){display:none}
 </style></head><body><main>
 <h1>Markdown note audit</h1><p class="subtitle">Offline index and link diagnostics · no source files modified</p>
 <section class="cards" aria-label="Summary">
@@ -25,26 +33,72 @@ th{background:#e8eef7}td:nth-child(2){font-variant-numeric:tabular-nums}.status{
 <div class="card"><strong>9</strong>Headings</div>
 <div class="card"><strong>8</strong>Links</div>
 <div class="card"><strong>2</strong>Issues</div>
-</section><h2>Link diagnostics</h2>
+</section><h2>Collection statistics</h2>
+<p class="stat"><strong>Orphan notes (no valid links to/from other scanned notes):</strong> 0</p>
+<p class="stat"><strong>Notes without backlinks:</strong> 0</p>
+<p class="stat"><strong>Duplicate title groups:</strong> 0</p>
+<p class="stat"><strong>Distinct categories:</strong> 2</p>
+<p class="stat"><strong>Distinct tags:</strong> 2</p>
+<details><summary>Category and tag counts</summary><ul>
+<li>Category: (uncategorized) (1)</li>
+<li>Category: Study (2)</li>
+<li>Tag: #learning (1)</li>
+<li>Tag: #review (2)</li>
+</ul></details><details><summary>Orphans and duplicate titles</summary><ul>
+</ul></details>
+<h2>Link diagnostics</h2>
 <p class="muted">External URLs are not fetched. Unsupported syntax is not necessarily broken.</p>
-<div class="scroll"><table><thead><tr><th>Note</th><th>Line</th><th>Target</th><th>Status</th><th>Detail</th></tr></thead><tbody>
-<tr><td><code>Home.md</code></td><td>10</td><td><code>guides/Old.md</code></td><td class="status">missing</td><td>Local target does not exist</td></tr>
-<tr><td><code>学习计划.md</code></td><td>11</td><td><code>Home.md#not-present</code></td><td class="status">missing_anchor</td><td>No heading matches in Home.md</td></tr>
-</tbody></table></div>
-<h2>Note index &amp; outline</h2>
-<article><h3>Demonstration notebook</h3><code>Home.md</code><ol>
-<li style="margin-left:0px">Demonstration notebook <small class="muted">· line 1 · <code>#demonstration-notebook</code></small></li>
-<li style="margin-left:12px">Reading plan <small class="muted">· line 5 · <code>#reading-plan</code></small></li>
-<li style="margin-left:12px">Practice <small class="muted">· line 12 · <code>#practice</code></small></li>
+<fieldset><legend>Filter by diagnostic status</legend>
+<input type="radio" id="status-all" name="status-filter" checked><label for="status-all">All</label>
+<input type="radio" id="status-0" name="status-filter"><label for="status-0">missing (1)</label>
+<input type="radio" id="status-1" name="status-filter"><label for="status-1">missing_anchor (1)</label>
+<div class="results scroll"><table><thead><tr><th>Note</th><th>Line</th><th>Target</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+<tr data-status="0"><td><code>Home.md</code></td><td>16</td><td><code>guides/Old.md</code></td><td class="status">missing</td><td>Local target does not exist</td></tr>
+<tr data-status="1"><td><code>学习计划.md</code></td><td>11</td><td><code>Home.md#not-present</code></td><td class="status">missing_anchor</td><td>No heading matches in Home.md</td></tr>
+</tbody></table></div></fieldset>
+<h2>Note index &amp; outline</h2><fieldset><legend>Filter by category</legend>
+<input type="radio" id="category-all" name="category-filter" checked><label for="category-all">All</label>
+<input type="radio" id="category-0" name="category-filter"><label for="category-0">(uncategorized) (1)</label>
+<input type="radio" id="category-1" name="category-filter"><label for="category-1">Study (2)</label>
+<div class="results">
+<article data-category="1"><h3>Demonstration notebook</h3><code>Home.md</code>
+<p class="muted">Category: Study · Date: 2026-01-15 · Tags: #learning, #review</p>
+<p class="muted">Backlinks: 1 · Outgoing notes: 2</p>
+<details><summary>Connected notes</summary><ul>
+<li>From: <code>guides/Study Guide.md</code></li>
+<li>To: <code>guides/Study Guide.md</code></li>
+<li>To: <code>学习计划.md</code></li>
+</ul></details>
+<ol>
+<li style="margin-left:0px">Demonstration notebook <small class="muted">· line 7 · <code>#demonstration-notebook</code></small></li>
+<li style="margin-left:12px">Reading plan <small class="muted">· line 11 · <code>#reading-plan</code></small></li>
+<li style="margin-left:12px">Practice <small class="muted">· line 18 · <code>#practice</code></small></li>
 </ol></article>
-<article><h3>Study Guide</h3><code>guides/Study Guide.md</code><ol>
-<li style="margin-left:0px">Study Guide <small class="muted">· line 1 · <code>#study-guide</code></small></li>
-<li style="margin-left:12px">Weekly review <small class="muted">· line 3 · <code>#weekly-review</code></small></li>
-<li style="margin-left:12px">Weekly review <small class="muted">· line 7 · <code>#weekly-review-1</code></small></li>
+<article data-category="1"><h3>Study Guide</h3><code>guides/Study Guide.md</code>
+<p class="muted">Category: Study · Tags: #review</p>
+<p class="muted">Backlinks: 2 · Outgoing notes: 2</p>
+<details><summary>Connected notes</summary><ul>
+<li>From: <code>Home.md</code></li>
+<li>From: <code>学习计划.md</code></li>
+<li>To: <code>Home.md</code></li>
+<li>To: <code>学习计划.md</code></li>
+</ul></details>
+<ol>
+<li style="margin-left:0px">Study Guide <small class="muted">· line 6 · <code>#study-guide</code></small></li>
+<li style="margin-left:12px">Weekly review <small class="muted">· line 8 · <code>#weekly-review</code></small></li>
+<li style="margin-left:12px">Weekly review <small class="muted">· line 12 · <code>#weekly-review-1</code></small></li>
 </ol></article>
-<article><h3>学习计划</h3><code>学习计划.md</code><ol>
+<article data-category="0"><h3>学习计划</h3><code>学习计划.md</code>
+<p class="muted">Category: (uncategorized)</p>
+<p class="muted">Backlinks: 2 · Outgoing notes: 1</p>
+<details><summary>Connected notes</summary><ul>
+<li>From: <code>Home.md</code></li>
+<li>From: <code>guides/Study Guide.md</code></li>
+<li>To: <code>guides/Study Guide.md</code></li>
+</ul></details>
+<ol>
 <li style="margin-left:0px">学习计划 <small class="muted">· line 1 · <code>#学习计划</code></small></li>
 <li style="margin-left:12px">每日阅读 <small class="muted">· line 3 · <code>#每日阅读</code></small></li>
 <li style="margin-left:12px">复盘 <small class="muted">· line 7 · <code>#复盘</code></small></li>
 </ol></article>
-<footer>Markdown Toolkit · Report may contain private paths, headings, and link text; review before sharing.</footer></main></body></html>
+</div></fieldset><footer>Markdown Toolkit · Report may contain private paths, headings, and link text; review before sharing.</footer></main></body></html>

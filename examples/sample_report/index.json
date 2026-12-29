@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "notes": [
     {
       "path": "Home.md",
@@ -8,44 +8,53 @@
         {
           "level": 1,
           "text": "Demonstration notebook",
-          "line": 1,
+          "line": 7,
           "anchor": "demonstration-notebook"
         },
         {
           "level": 2,
           "text": "Reading plan",
-          "line": 5,
+          "line": 11,
           "anchor": "reading-plan"
         },
         {
           "level": 2,
           "text": "Practice",
-          "line": 12,
+          "line": 18,
           "anchor": "practice"
         }
       ],
       "links": [
         {
           "target": "guides/Study%20Guide.md#weekly-review",
-          "line": 7,
-          "kind": "markdown"
+          "line": 13,
+          "kind": "reference"
         },
         {
           "target": "学习计划#复盘",
-          "line": 8,
+          "line": 14,
           "kind": "wiki"
         },
         {
           "target": "#reading-plan",
-          "line": 9,
+          "line": 15,
           "kind": "markdown"
         },
         {
           "target": "guides/Old.md",
-          "line": 10,
+          "line": 16,
           "kind": "markdown"
         }
-      ]
+      ],
+      "metadata": {
+        "title": "Demonstration notebook",
+        "category": "Study",
+        "date": "2026-01-15",
+        "tags": [
+          "learning",
+          "review"
+        ]
+      }
     },
     {
       "path": "guides/Study Guide.md",
@@ -54,34 +63,40 @@
         {
           "level": 1,
           "text": "Study Guide",
-          "line": 1,
+          "line": 6,
           "anchor": "study-guide"
         },
         {
           "level": 2,
           "text": "Weekly review",
-          "line": 3,
+          "line": 8,
           "anchor": "weekly-review"
         },
         {
           "level": 2,
           "text": "Weekly review",
-          "line": 7,
+          "line": 12,
           "anchor": "weekly-review-1"
         }
       ],
       "links": [
         {
           "target": "../Home.md#practice",
-          "line": 11,
+          "line": 16,
           "kind": "markdown"
         },
         {
           "target": "学习计划",
-          "line": 11,
+          "line": 16,
           "kind": "wiki"
         }
-      ]
+      ],
+      "metadata": {
+        "category": "Study",
+        "tags": [
+          "review"
+        ]
+      }
     },
     {
       "path": "学习计划.md",
@@ -117,13 +132,14 @@
           "line": 11,
           "kind": "markdown"
         }
-      ]
+      ],
+      "metadata": {}
     }
   ],
   "issues": [
     {
       "path": "Home.md",
-      "line": 10,
+      "line": 16,
       "target": "guides/Old.md",
       "status": "missing",
       "detail": "Local target does not exist"
@@ -141,5 +157,54 @@
     "headings": 9,
     "links": 8,
     "issues": 2
+  },
+  "analytics": {
+    "backlinks": {
+      "Home.md": [
+        "guides/Study Guide.md"
+      ],
+      "guides/Study Guide.md": [
+        "Home.md",
+        "学习计划.md"
+      ],
+      "学习计划.md": [
+        "Home.md",
+        "guides/Study Guide.md"
+      ]
+    },
+    "outgoing": {
+      "Home.md": [
+        "guides/Study Guide.md",
+        "学习计划.md"
+      ],
+      "guides/Study Guide.md": [
+        "Home.md",
+        "学习计划.md"
+      ],
+      "学习计划.md": [
+        "guides/Study Guide.md"
+      ]
+    },
+    "orphan_notes": [],
+    "notes_without_backlinks": [],
+    "duplicate_titles": [],
+    "categories": {
+      "(uncategorized)": [
+        "学习计划.md"
+      ],
+      "Study": [
+        "Home.md",
+        "guides/Study Guide.md"
+      ]
+    },
+    "tags": {
+      "learning": [
+        "Home.md"
+      ],
+      "review": [
+        "Home.md",
+        "guides/Study Guide.md"
+      ]
+    }
   }
 }
